@@ -1,18 +1,12 @@
 "use client";
-import { useState } from "react";
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useDebouncedCallback } from "use-debounce";
 import SearchBox from "@/components/SearchBox/SearchBox";
 import Pagination from "@/components/Pagination/Pagination";
 import NoteList from "@/components/NoteList/NoteList";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { deleteNote } from "@/lib/api";
 import { notesQuery } from "@/lib/queries";
 import type { NoteTag } from "@/types/note";
 import css from "./NotesPage.module.css";
@@ -28,19 +22,14 @@ export default function NotesClient({ tag }: NotesClientProps) {
     setSearch(value.trim());
     setPage(1);
   }, 350);
-  const client = useQueryClient();
-  const { data, isPending, isError, error } = useQuery({
+  const { data, isPending, isError, error, isPlaceholderData } = useQuery({
     ...notesQuery({ page, search, tag }),
     placeholderData: keepPreviousData,
   });
-  const deletion = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: async (_, id) => {
-      client.removeQueries({ queryKey: ["note", id] });
-      if (data?.notes.length === 1 && page > 1) setPage(page - 1);
-      await client.invalidateQueries({ queryKey: ["notes"] });
-    },
-  });
+  const lastPage = Math.max(1, data?.totalPages ?? 1);
+  useEffect(() => {
+    if (data && !isPlaceholderData && page > lastPage) setPage(lastPage);
+  }, [data, isPlaceholderData, lastPage, page]);
   return (
     <main className={css.app}>
       <header className={css.toolbar}>
@@ -72,16 +61,7 @@ export default function NotesClient({ tag }: NotesClientProps) {
       {isError && (
         <p role="alert">Could not fetch the list of notes. {error.message}</p>
       )}
-      {deletion.isError && (
-        <p role="alert">Could not delete the note. {deletion.error.message}</p>
-      )}
-      {data && data.notes.length > 0 && (
-        <NoteList
-          notes={data.notes}
-          onDelete={deletion.mutate}
-          deletingId={deletion.isPending ? deletion.variables : undefined}
-        />
-      )}
+      {data && data.notes.length > 0 && <NoteList notes={data.notes} />}
       {data?.notes.length === 0 && <p>No notes found.</p>}
     </main>
   );

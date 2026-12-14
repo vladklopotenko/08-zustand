@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { makeMetadata } from "@/lib/metadata";
 import {
   dehydrate,
@@ -12,7 +13,7 @@ export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string[] }>;
-}) {
+}): Promise<Metadata> {
   const { slug } = await params;
   const filter = slug[0] ?? "all";
   const label = filter === "all" ? "All notes" : filter + " notes";
