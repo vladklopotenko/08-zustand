@@ -24,12 +24,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={roboto.variable}>
-        <Header />
         <TanStackProvider>
+          <Header />
           {children}
           {modal}
+          <Footer />
         </TanStackProvider>
-        <Footer />
       </body>
     </html>
   );

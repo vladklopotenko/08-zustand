@@ -7,7 +7,7 @@ import {
 import { notFound } from "next/navigation";
 import { notesQuery } from "@/lib/queries";
 import { isNoteTag } from "@/types/note";
-import NotesClient from "../../Notes.client";
+import NotesClient from "./Notes.client";
 export async function generateMetadata({
   params,
 }: {

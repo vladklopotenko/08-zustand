@@ -7,7 +7,7 @@ import {
   QueryClient,
 } from "@tanstack/react-query";
 import { noteQuery } from "@/lib/queries";
-import NoteDetailsClient from "../NoteDetails.client";
+import NoteDetailsClient from "./NoteDetails.client";
 const getServerNote = cache(fetchNoteById);
 export async function generateMetadata({
   params,
@@ -45,7 +45,7 @@ export default async function NoteDetails({
   });
   return (
     <HydrationBoundary state={dehydrate(client)}>
-      <NoteDetailsClient />
+      <NoteDetailsClient id={id} />
     </HydrationBoundary>
   );
 }

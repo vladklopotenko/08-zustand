@@ -12,7 +12,11 @@ export default function NoteDetailsClient({
     data: note,
     isLoading,
     error,
-  } = useQuery({ ...noteQuery(id ?? ""), enabled: Boolean(id) });
+  } = useQuery({ 
+    ...noteQuery(id ?? ""),
+    enabled: Boolean(id),
+    refetchOnMount: false,
+   });
   if (isLoading) return <p role="status">Loading, please wait...</p>;
   if (error)
     return <p role="alert">Could not fetch note details. {error.message}</p>;

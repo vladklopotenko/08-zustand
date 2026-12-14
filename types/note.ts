@@ -14,7 +14,7 @@ export interface NewNote {
 export interface Note extends NewNote {
   id: string;
   createdAt: string;
-  updatedAt?: string;
+  updatedAt: string;
 }
 export function isNoteTag(tag: string): tag is NoteTag {
   return noteTags.some((value) => value === tag);

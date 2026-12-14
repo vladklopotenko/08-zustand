@@ -11,7 +11,10 @@ interface NotePreviewProps {
 export default function NotePreview({ id }: NotePreviewProps) {
   const router = useRouter();
   const close = useCallback(() => router.back(), [router]);
-  const { data: note, isPending, error } = useQuery(noteQuery(id));
+  const { data: note, isPending, error } = useQuery({
+    ...noteQuery(id),
+    refetchOnMount: false,
+  });
   return (
     <Modal onClose={close} title="Note preview">
       <div className={css.container}>
